@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {normalise}=require('./craft-normalize');
+const {validate}=require('./bulk');
+const t=[{id:6452,name:'Craft Supplies & Tools > Fabric & Notions > Ribbon'},{id:6625,name:'Craft Supplies & Tools > Floral Arranging Supplies > Floral Accents'},{id:123,name:'Craft Supplies & Tools > Beads'},{id:12492,name:'Home & Living > Home Decor > Faux Plants & Greenery'}];
+const base={SKU:'ANY-VENDOR/001',Eligible:'Yes',Title:'2 inch Craft Ribbon',Description:'Ribbon for sewing',Price:'12',Quantity:'3','Taxonomy ID':'12492',Tags:'ribbon',Materials:'Cotton',Weight:'1','Weight Unit':'lb',Length:'3',Width:'3',Height:'3','Dimensions Unit':'in','Who Made':'Example Manufacturer','Is Supply':'FALSE','When Made':'2020_2026','Photo 1':'https://m.media-amazon.com/images/I/photo.jpg'};
+let r=normalise(base,t);assert.equal(r.row['Who Made'],'someone_else');assert.equal(r.row['Is Supply'],'true');assert.equal(r.row['Taxonomy ID'],'6452');assert.deepEqual(validate(r.row,new Set(),t).errors,[]);
+r=normalise({...base,Title:'Glass beads','Taxonomy ID':'123','Is Supply':'TRUE'},t);assert.equal(r.row['Is Supply'],'true');assert.deepEqual(r.issues,[]);
+r=normalise({...base,Title:'Handmade beads','Taxonomy ID':'123','Is Supply':'TRUE','Who Made':'i_did'},t);assert.equal(r.row['Who Made'],'i_did');assert.deepEqual(validate(r.row,new Set(),t).errors,[]);
+r=normalise({...base,Title:'4 foot Potted Ficus Tree'},t);assert(r.issues.length>0);assert.notEqual(r.row.Eligible,'yes');
+r=normalise(base,t);assert(validate(r.row,new Set(['ANY-VENDOR/001']),t).errors.some(e=>e.includes('already listed')));
+r=normalise({...base,Price:''},t);assert(r.issues.some(e=>e.includes('selling price')));
+console.log('Craft recognition, vendor-independent SKUs, uppercase booleans, handmade supplies, duplicate protection, missing price and non-craft review passed.');

@@ -1,0 +1,26 @@
+ETSY APPLICATION BACKUP
+
+Extract this ZIP into E:\etsy\etsy_rpa.
+
+Double-click Open Etsy App.cmd to use the current application.
+It opens the live Netlify application: up to 3,000 SKUs, automatic
+Metabase lookup and eligible Etsy draft creation. Internet is required.
+
+The current application source is in etsy-uploader\cloud. Its installed
+Node dependencies, package.json and package-lock.json are included.
+A portable Windows Node.js runtime is included in runtime\node.exe.
+Double-click Check Application.cmd to run the tests for this copy.
+
+The current application uses Netlify Functions and Netlify Blobs.
+Copying it does not create an independent local instance or move its
+cloud data. Account connections, credentials and upload history remain
+on the existing hosting. Private credential files are NOT in this ZIP.
+Redeployment requires the corresponding private hosting configuration.
+
+The older server.js and Start Etsy Uploader.cmd inside etsy-uploader are
+legacy local software, not the current cloud workflow. Its old Codex-only
+spreadsheet dependency is not included; use Open Etsy App.cmd instead.
+
+Pricing: Etsy price = tbp / (1 - 12% profit - 10% commission) = tbp / 0.78,
+rounded to two decimals. Missing or invalid tbp prevents upload.
+

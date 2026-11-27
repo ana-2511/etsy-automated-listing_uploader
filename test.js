@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {parseCSV,validate}=require('./bulk');
+assert.deepEqual(parseCSV('\uFEFFSKU,Title\r\nA,"Line one,\nLine ""two"""\r\n'),[{SKU:'A',Title:'Line one,\nLine "two"'}]);
+assert.throws(()=>parseCSV('SKU,Title\nA,"unfinished'));
+assert.throws(()=>parseCSV('SKU,Title\nA,B,C'));
+assert.throws(()=>parseCSV('SKU,SKU\nA,B'));
+const r={SKU:'TEST',Eligible:'yes',Title:'Ribbon',Description:'Craft ribbon',Price:'10.25',Quantity:'2','Taxonomy ID':'1',Weight:'1','Weight Unit':'lb',Length:'2',Width:'2',Height:'2','Dimensions Unit':'in','Who Made':'someone_else','Is Supply':'true','When Made':'2020_2026','Photo 1':'https://image.virventures.com/test.jpg'};
+assert.deepEqual(validate(r,new Set(),[{id:1}]).errors,[]);
+assert(validate(r,new Set(['TEST']),[{id:1}]).errors.some(e=>e.includes('already')));
+assert(validate({...r,Eligible:'',Price:'NaN','Photo 1':'http://localhost/secret'},new Set(),[{id:1}]).errors.length>=3);
+console.log('CSV quoting, malformed input, valid rows, duplicate checks and safety validation passed.');
